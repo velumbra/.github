@@ -1,0 +1,43 @@
+# Dependency updates of a library. From velumbra/.github, dependabot/library.yml
+version: 2
+
+registries:
+  velumbra:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    scope: '@velumbra'
+    token: ${{secrets.PACKAGES_TOKEN}}
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    registries: [velumbra]
+    # `^1.2.0` stays while it takes the new version
+    versioning-strategy: increase-if-necessary
+    # what users of the package get is released (fix), the tools here are not (chore)
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    # new releases of others wait three days, in which a bad one is mostly found
+    cooldown:
+      default-days: 3
+      exclude: ['@velumbra/*']
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        exclude-patterns: ['@velumbra/*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']

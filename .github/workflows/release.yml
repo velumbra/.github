@@ -38,7 +38,7 @@ on:
       pnpm-version:
         description: pnpm version.
         type: string
-        default: '12.15.0'
+        default: '12.30.1'
     secrets:
       PACKAGES_TOKEN:
         required: false
@@ -82,6 +82,7 @@ jobs:
           npm install -g pnpm@${{ inputs.pnpm-version }}
           echo "@${OWNER,,}:registry=https://npm.pkg.github.com" > .npmrc
           echo "//npm.pkg.github.com/:_authToken=${READ_TOKEN}" >> .npmrc
+          if [ -f pnpm-standalone.yaml ]; then cp pnpm-standalone.yaml pnpm-workspace.yaml; fi
           if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
           pnpm run --if-present prepack
           # Published with the workflow's token, which may write this repo's packages.

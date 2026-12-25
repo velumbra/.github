@@ -1,0 +1,14 @@
+# The actions the shared workflows use
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,5 +1,5 @@
 {
-  "name": "Velumbra module",
+  "name": "Velumbra library",
   "description": "Checks, then a release to GitHub Packages.",
   "iconName": "octicon package",
   "categories": ["JavaScript", "TypeScript"]
