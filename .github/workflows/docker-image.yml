@@ -2,7 +2,7 @@
 # Dockerfile: a release (`version` from the release workflow) pushes `1.2.3`, `1.2`, `1` and
 # `latest`; without one the default branch pushes `main` and `main-<sha>`.
 #
-# The caller grants `packages: write`.
+# The caller grants `contents: read` (a private repo's checkout) and `packages: write`.
 name: docker-image
 
 on:

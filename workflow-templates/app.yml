@@ -29,4 +29,5 @@ jobs:
       npm-registry-secret: true
     secrets: inherit
     permissions:
+      contents: read
       packages: write
