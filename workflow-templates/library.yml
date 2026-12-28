@@ -8,20 +8,22 @@ on:
 
 jobs:
   check:
-    uses: velumbra/.github/.github/workflows/node.yml@v0.5.0
+    uses: velumbra/.github/.github/workflows/node.yml@v0.5.2
     # With database tests:
     # with:
     #   postgres-image: postgres:18.6-alpine
     #   database-url-variable: DATABASE_URL
-    secrets: inherit
+    secrets:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
   release:
     needs: check
     if: github.event_name == 'push'
-    uses: velumbra/.github/.github/workflows/release.yml@v0.5.0
+    uses: velumbra/.github/.github/workflows/release.yml@v0.5.2
     with:
       npm-publish: true
-    secrets: inherit
+    secrets:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
     permissions:
       contents: write
       packages: write

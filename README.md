@@ -13,11 +13,26 @@ A repo calls them from its `.github/workflows/ci.yml`, pinned to a release; Acti
 ```yaml
 jobs:
   check:
-    uses: velumbra/.github/.github/workflows/node.yml@v0.5.0
-    secrets: inherit
+    uses: velumbra/.github/.github/workflows/node.yml@v0.5.2
+    secrets:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 ```
 
 Inputs are described in each workflow.
+
+## Lockfiles
+
+Each repo commits its `pnpm-lock.yaml`, and CI installs exactly that. After changing dependencies in `package.json`, in the repo's folder:
+
+```sh
+pnpm install --lockfile-only --ignore-workspace
+```
+
+`.github/workflows/actions.lock` does the same for the actions, here and in each repo that uses any itself: it names the commit that runs, whatever a tag points to later. After changing a `uses:` (Dependabot does it itself), with `gh extension install github/gh-actions-lock`:
+
+```sh
+gh actions-lock
+```
 
 ## Dependency updates
 

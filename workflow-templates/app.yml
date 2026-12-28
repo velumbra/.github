@@ -8,26 +8,27 @@ on:
 
 jobs:
   check:
-    uses: velumbra/.github/.github/workflows/node.yml@v0.5.0
-    secrets: inherit
+    uses: velumbra/.github/.github/workflows/node.yml@v0.5.2
+    secrets:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
   release:
     needs: check
     if: github.event_name == 'push'
-    uses: velumbra/.github/.github/workflows/release.yml@v0.5.0
-    secrets: inherit
+    uses: velumbra/.github/.github/workflows/release.yml@v0.5.2
     permissions:
       contents: write
 
   image:
     needs: release
     if: github.event_name == 'push'
-    uses: velumbra/.github/.github/workflows/docker-image.yml@v0.5.0
+    uses: velumbra/.github/.github/workflows/docker-image.yml@v0.5.2
     with:
       version: ${{ needs.release.outputs.version }}
       target: runtime
       npm-registry-secret: true
-    secrets: inherit
+    secrets:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
     permissions:
       contents: read
       packages: write
