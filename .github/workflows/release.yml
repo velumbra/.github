@@ -50,6 +50,7 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # One release at a time per repo: a second merge waits instead of racing for the same tag.
     concurrency:
       group: release-${{ github.repository }}
@@ -57,10 +58,10 @@ jobs:
     outputs:
       version: ${{ steps.first.outputs.version || steps.released.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ inputs.node-version }}
       - name: Latest version
