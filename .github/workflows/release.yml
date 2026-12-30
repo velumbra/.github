@@ -111,7 +111,9 @@ jobs:
           version="${tag#"$PREFIX"}"
           if [ "$NPM_PUBLISH" = true ] && ! npm view "$(jq -r .name package.json)@$version" version 2> /dev/null | grep -q .; then
             npm version "$version" --no-git-tag-version --allow-same-version > /dev/null
-            npm publish --ignore-scripts
+            # npm refuses to call a version the latest when a higher one is out
+            highest=$(git tag --list "${PREFIX}[0-9]*" --sort=-v:refname | head -1)
+            npm publish --ignore-scripts --tag "$([ "$tag" = "$highest" ] && echo latest || echo older)"
           fi
           gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --verify-tag --title "$tag" --generate-notes
           echo "version=$version" >> "$GITHUB_OUTPUT"
