@@ -34,6 +34,10 @@ updates:
         patterns: ['*']
         exclude-patterns: ['@velumbra/*']
         update-types: [minor, patch]
+      # a minor of ours below 1.0 is breaking and stays on its own
+      own-patches:
+        patterns: ['@velumbra/*']
+        update-types: [patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -42,6 +46,9 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+    cooldown:
+      default-days: 3
+      exclude: ['velumbra/*']
     groups:
       actions:
         patterns: ['*']
@@ -61,5 +68,5 @@ updates:
     schedule:
       interval: weekly
     commit-message:
-      prefix: chore
+      prefix: fix
       include: scope

@@ -1,13 +1,29 @@
-# This repo's own release: the workflows above, tagged `v1.2.3` from Conventional Commits or a pushed tag.
+# This repo's own check and release: the workflows beside this one, tagged `v1.2.3` from Conventional Commits or a pushed tag.
 name: ci
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # SC2337 is about pipefail, which GitHub's default shell doesn't set
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -color -ignore SC2337
+
   release:
+    needs: check
+    if: github.event_name == 'push'
     uses: ./.github/workflows/release.yml
     permissions:
       contents: write
