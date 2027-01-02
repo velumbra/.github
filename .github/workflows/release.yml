@@ -56,7 +56,7 @@ jobs:
       group: release-${{ github.repository }}
       cancel-in-progress: false
     outputs:
-      version: ${{ steps.first.outputs.version || steps.released.outputs.version }}
+      version: ${{ steps.tagged.outputs.version || steps.released.outputs.version }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -92,31 +92,39 @@ jobs:
         env:
           OWNER: ${{ github.repository_owner }}
           READ_TOKEN: ${{ secrets.PACKAGES_TOKEN || github.token }}
-      - name: Fixed release
-        id: first
-        if: steps.latest.outputs.pushed != '' || steps.latest.outputs.version == ''
+      - name: First release
+        if: steps.latest.outputs.pushed == '' && steps.latest.outputs.version == ''
         run: |
-          if [ "$NPM_PUBLISH" = true ]; then
-            npm version "$VERSION" --no-git-tag-version --allow-same-version > /dev/null
-            npm publish --ignore-scripts
+          git tag "$PREFIX$VERSION"
+          git push origin "$PREFIX$VERSION"
+        env:
+          VERSION: ${{ inputs.first-version }}
+          PREFIX: ${{ inputs.tag-prefix }}
+      # For a first or a pushed version, and for a run started again after it failed: the tag comes first, and
+      # semantic-release finds nothing new behind it, so what is still missing is made here.
+      - id: tagged
+        name: Publish what the tag has not yet
+        run: |
+          tag="$PUSHED"
+          [ -n "$tag" ] || tag=$(git tag --points-at HEAD --list "${PREFIX}[0-9]*" --sort=-v:refname | head -1)
+          [ -n "$tag" ] || exit 0
+          version="${tag#"$PREFIX"}"
+          if [ "$NPM_PUBLISH" = true ] && ! npm view "$(jq -r .name package.json)@$version" version 2> /dev/null | grep -q .; then
+            npm version "$version" --no-git-tag-version --allow-same-version > /dev/null
+            # npm refuses to call a version the latest when a higher one is out
+            highest=$(git tag --list "${PREFIX}[0-9]*" --sort=-v:refname | head -1)
+            npm publish --ignore-scripts --tag "$([ "$tag" = "$highest" ] && echo latest || echo older)"
           fi
-          if [ -n "$PUSHED" ]; then
-            gh release create "$PREFIX$VERSION" --verify-tag --title "$PREFIX$VERSION" --generate-notes
-          else
-            git tag "$PREFIX$VERSION"
-            git push origin "$PREFIX$VERSION"
-            gh release create "$PREFIX$VERSION" --title "$PREFIX$VERSION" --notes "First release."
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --verify-tag --title "$tag" --generate-notes
+          echo "version=$version" >> "$GITHUB_OUTPUT"
         env:
           NPM_PUBLISH: ${{ inputs.npm-publish }}
-          PUSHED: ${{ steps.latest.outputs.pushed }}
-          VERSION: ${{ steps.latest.outputs.pushed || inputs.first-version }}
+          PUSHED: ${{ steps.latest.outputs.pushed != '' && github.ref_name || '' }}
           PREFIX: ${{ inputs.tag-prefix }}
           NPM_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
       - name: Config
-        if: steps.latest.outputs.pushed == '' && steps.latest.outputs.version != ''
+        if: steps.tagged.outputs.version == ''
         run: |
           if [ "$NPM_PUBLISH" = true ]; then npm='"@semantic-release/npm",'; else npm=''; fi
           # Below 1.0.0 a breaking change is a minor.
@@ -133,15 +141,17 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
           PREFIX: ${{ inputs.tag-prefix }}
       - name: semantic-release
-        if: steps.latest.outputs.pushed == '' && steps.latest.outputs.version != ''
+        if: steps.tagged.outputs.version == ''
+        # what semantic-release itself needs is in no lockfile: only versions three days old, in which a bad one is mostly found
         run: npx --yes --package=semantic-release@24.2.9 --package=conventional-changelog-conventionalcommits@8.0.0 semantic-release
         env:
           GITHUB_TOKEN: ${{ github.token }}
           NPM_TOKEN: ${{ github.token }}
           npm_config_ignore_scripts: 'true'
+          npm_config_min_release_age: '3'
       - id: released
         name: Version
-        if: steps.latest.outputs.pushed == '' && steps.latest.outputs.version != ''
+        if: steps.tagged.outputs.version == ''
         run: |
           tag=$(git tag --points-at HEAD --list "${PREFIX}[0-9]*" | head -1)
           echo "version=${tag#"$PREFIX"}" >> "$GITHUB_OUTPUT"

@@ -46,6 +46,9 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+    cooldown:
+      default-days: 3
+      exclude: ['velumbra/*']
     groups:
       actions:
         patterns: ['*']
