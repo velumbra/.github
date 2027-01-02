@@ -3,7 +3,7 @@
 # the title is a Conventional Commit (the squash commit).
 #
 # Packages of the scope named like the organization (`@velumbra/*`) install from GitHub Packages.
-# The workflow's own token reads only packages this repo may access, so each repo has a PACKAGES_TOKEN
+# The workflow's own token reads only packages this repo may access, so the organization has a PACKAGES_TOKEN
 # secret (README.md), passed by name under `secrets:`; without it the workflow's token is used.
 name: node
 
