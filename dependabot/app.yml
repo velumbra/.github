@@ -67,6 +67,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # released, or a deployed app keeps the old images
     commit-message:
       prefix: fix
       include: scope
