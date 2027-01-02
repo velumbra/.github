@@ -42,9 +42,9 @@ A new minor of one of our own packages below 1.0 is breaking. Where it is a peer
 
 ## The token
 
-`PACKAGES_TOKEN` is a classic personal access token with only `read:packages`: it lets a repo install the other repos' packages. On the Free plan private repos can't use an organization's secrets, so each has it itself, and twice, as Dependabot has secrets of its own:
+`PACKAGES_TOKEN` is a classic personal access token with only `read:packages`: it lets a repo install the other repos' packages. It is the organization's, for all private repos, and there twice, as Dependabot has secrets of its own. A new repo needs nothing:
 
 ```sh
-gh secret set PACKAGES_TOKEN --repo velumbra/<repo>
-gh secret set PACKAGES_TOKEN --repo velumbra/<repo> --app dependabot
+gh secret set PACKAGES_TOKEN --org velumbra --visibility private
+gh secret set PACKAGES_TOKEN --org velumbra --visibility private --app dependabot
 ```
